@@ -19,11 +19,26 @@ public static class SetsAndMaps
     /// that there were no duplicates) and therefore should not be returned.
     /// </summary>
     /// <param name="words">An array of 2-character words (lowercase, no duplicates)</param>
-    public static string[] FindPairs(string[] words)
+   public static string[] FindPairs(string[] words)
+   {
+    var wordSet = new HashSet<string>(words);
+    var pairs = new List<string>();
+
+    foreach (var word in words)
     {
-        // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        string reversed = $"{word[1]}{word[0]}";
+
+        if (word[0] != word[1] && wordSet.Contains(reversed))
+        {
+            if (string.Compare(word, reversed) < 0)
+            {
+                pairs.Add(word + " & " + reversed);
+            }
+        }
     }
+
+    return pairs.ToArray();
+   }
 
     /// <summary>
     /// Read a census file and summarize the degrees (education)
@@ -35,14 +50,24 @@ public static class SetsAndMaps
     /// file.
     /// </summary>
     /// <param name="filename">The name of the file to read</param>
-    /// <returns>fixed array of divisors</returns>
+    /// <returns>Dictionary mapping degrees to their counts</returns>
     public static Dictionary<string, int> SummarizeDegrees(string filename)
     {
         var degrees = new Dictionary<string, int>();
+
         foreach (var line in File.ReadLines(filename))
         {
             var fields = line.Split(",");
-            // TODO Problem 2 - ADD YOUR CODE HERE
+            string degree = fields[3];
+
+            if (degrees.ContainsKey(degree))
+            {
+                degrees[degree]++;
+            }
+            else
+            {
+                degrees.Add(degree, 1);
+            }
         }
 
         return degrees;
@@ -58,7 +83,7 @@ public static class SetsAndMaps
     /// is_anagram("DOG","GOOD") would return false because GOOD has 2 O's
     /// 
     /// Important Note: When determining if two words are anagrams, you
-    /// should ignore any spaces.  You should also ignore cases.  For 
+    /// should ignore any spaces. You should also ignore cases. For 
     /// example, 'Ab' and 'Ba' should be considered anagrams
     /// 
     /// Reminder: You can access a letter by index in a string by 
@@ -66,8 +91,44 @@ public static class SetsAndMaps
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        word1 = word1.Replace(" ", "").ToLower();
+        word2 = word2.Replace(" ", "").ToLower();
+
+        if (word1.Length != word2.Length)
+        {
+            return false;
+        }
+
+        var counts = new Dictionary<char, int>();
+
+        foreach (char letter in word1)
+        {
+            if (counts.ContainsKey(letter))
+            {
+                counts[letter]++;
+            }
+            else
+            {
+                counts.Add(letter, 1);
+            }
+        }
+
+        foreach (char letter in word2)
+        {
+            if (!counts.ContainsKey(letter))
+            {
+                return false;
+            }
+
+            counts[letter]--;
+
+            if (counts[letter] < 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -101,6 +162,14 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+
+        var summaries = new List<string>();
+
+        foreach (var feature in featureCollection.Features)
+        {
+            summaries.Add($"{feature.Properties.Place} - Mag {feature.Properties.Mag}");
+        }
+
+        return summaries.ToArray();
     }
 }
